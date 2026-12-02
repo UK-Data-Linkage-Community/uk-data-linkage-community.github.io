@@ -1,0 +1,766 @@
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body { font-family: Arial, sans-serif; max-width: 760px; margin: 0 auto; padding: 16px; color: #222; background: #f4f6f9; }
+
+  /* ---- Identity screens ---- */
+  .id-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+  .id-card { background: #fff; border-radius: 10px; padding: 28px 32px; width: 100%; max-width: 420px; box-shadow: 0 2px 12px rgba(0,0,0,.1); }
+  .id-card h2 { margin: 0 0 6px; font-size: 20px; }
+  .id-card .sub  { color: #666; font-size: 13px; margin-bottom: 18px; }
+  .id-card .note { background: #f8f9fb; border-radius: 6px; padding: 9px 11px; font-size: 12px; color: #555; margin: 2px 0 14px; }
+  .id-card .err  { background: #fff3f3; border: 1px solid #f5c6c6; border-radius: 6px; padding: 9px 11px; font-size: 13px; color: #b00; margin-bottom: 14px; }
+  .id-card label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 3px; }
+  .id-card .opt  { font-weight: normal; color: #888; }
+  .id-card input { width: 100%; padding: 7px 9px; border: 1px solid #ccc; border-radius: 5px; font-size: 14px; margin-bottom: 12px; }
+  .id-card button.cta { width: 100%; padding: 9px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; margin-top: 2px; }
+  .id-card button.cta:hover { background: #1d4ed8; }
+  .spinner { text-align: center; padding: 48px; color: #888; font-size: 14px; }
+
+  /* ---- Main app ---- */
+  .topbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .topbar input { flex: 1; min-width: 140px; padding: 7px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+  .topbar button { white-space: nowrap; }
+  .whoami { font-size: 12px; color: #666; margin: -4px 0 10px; }
+  .whoami a { color: #2563eb; cursor: pointer; text-decoration: none; }
+  .whoami a:hover { text-decoration: underline; }
+
+  .letter-nav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+  .letter-nav button { padding: 3px 8px; border-radius: 4px; border: 1px solid #ccc; background: #fff; font-size: 13px; cursor: pointer; min-width: 28px; }
+  .letter-nav button.active   { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .letter-nav button.inactive { opacity: .35; pointer-events: none; }
+  .letter-nav button#clearLetter { background: #eee; }
+
+  .help { background: #fff; border: 1px solid #e2e6ec; border-radius: 8px; padding: 8px 14px; margin-bottom: 12px; font-size: 13px; }
+  .help summary { cursor: pointer; font-weight: bold; color: #444; }
+  .help p { margin: 6px 0; }
+  .help code { background: #eef2f7; border-radius: 3px; padding: 0 4px; }
+  .help dl { margin: 4px 0 0; display: grid; grid-template-columns: 120px 1fr; gap: 3px 10px; }
+  .help dt { font-weight: bold; }
+  .help dd { margin: 0; }
+
+  .section-letter { font-size: 22px; font-weight: bold; color: #2563eb; margin: 18px 0 6px; padding-left: 2px; }
+
+  .term-row { background: #fff; border: 1px solid #dde1e8; border-radius: 8px; padding: 12px 14px; margin-bottom: 7px; }
+  .term-header { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .term-name { font-weight: bold; font-size: 16px; }
+  .term-altnames { font-size: 12px; color: #888; font-style: italic; }
+  .tag { display: inline-block; background: #eef2f7; border-radius: 10px; padding: 1px 8px; font-size: 11px; color: #445; }
+  .term-def { margin: 5px 0 6px; font-size: 14px; color: #333; white-space: pre-wrap; }
+  .term-def-sub { margin: 0 0 6px; font-size: 12.5px; color: #555; white-space: pre-wrap; }
+  .term-def-sub strong { color: #333; }
+  .term-links { font-size: 12px; color: #555; margin-bottom: 6px; }
+  .term-links a { color: #2563eb; text-decoration: none; cursor: pointer; }
+  .term-links a:hover { text-decoration: underline; }
+  .term-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .meta { color: #888; font-size: 11px; }
+  .comment-box { margin-top: 10px; border-top: 1px solid #eee; padding-top: 8px; display: none; }
+  .comment-box textarea, .conflicts textarea { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; resize: vertical; }
+
+  .def-link { color: #2563eb; cursor: pointer; border-bottom: 1px dotted #2563eb; }
+  .def-link:hover { background: #eef3ff; }
+  .link-missing { border-bottom: 1px dashed #c05; cursor: help; }
+
+  /* ---- Conflicts ---- */
+  button.has-open { border-color: #d97706; color: #b45309; background: #fff7ed; }
+  .conflicts { margin-top: 10px; border-top: 1px solid #eee; padding-top: 8px; display: none; }
+  .conflicts.open { display: block; }
+  .conflict { background: #fff7ed; border: 1px solid #fde3c4; border-radius: 6px; padding: 7px 9px; margin-bottom: 6px; font-size: 13px; }
+  .conflict.resolved { background: #f6f7f9; border-color: #e5e7eb; color: #888; }
+  .conflict-text { white-space: pre-wrap; }
+  .conflict .meta { display: flex; gap: 8px; margin-top: 4px; }
+  .conflict .meta a { color: #2563eb; cursor: pointer; }
+  .conflicts .hint { font-size: 11.5px; color: #888; margin: 4px 0; }
+
+  button { cursor: pointer; padding: 4px 10px; border-radius: 5px; border: 1px solid #bbb; background: #f7f7f7; font-size: 13px; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ---- Chip pickers ---- */
+  .chip-section { margin-bottom: 12px; }
+  .chip-filter { width: 100%; padding: 5px 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; margin-bottom: 5px; }
+  .chip-picker { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px; border: 1px solid #ccc; border-radius: 6px; min-height: 38px; max-height: 130px; overflow-y: auto; background: #fafafa; }
+  .chip-picker:empty::after { content: 'No terms yet.'; color: #aaa; font-size: 12px; align-self: center; }
+  .chip { padding: 4px 11px; border-radius: 14px; border: 1px solid #c5ccd8; background: #edf0f5; font-size: 13px; cursor: pointer; user-select: none; transition: background .12s, color .12s, border-color .12s; }
+  .chip:hover { border-color: #2563eb; color: #2563eb; }
+  .chip.selected { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .chip.chip-hidden { display: none; }
+  .chip.disabled { opacity: .35; pointer-events: none; text-decoration: line-through; }
+
+  /* ---- Editor / profile modal ---- */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; z-index: 100; }
+  .modal { background: #fff; border-radius: 10px; padding: 22px; width: 92%; max-width: 500px; max-height: 88vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 14px; }
+  .modal label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 2px; }
+  .modal label .opt { font-weight: normal; color: #888; }
+  .modal .field-hint { font-size: 11.5px; color: #888; margin: -2px 0 6px; }
+  .modal .field-hint code { background: #eef2f7; border-radius: 3px; padding: 0 3px; }
+  .modal input[type=text], .modal textarea { width: 100%; padding: 6px 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 13px; margin-bottom: 10px; }
+  .case-preview { font-size: 11.5px; color: #2563eb; margin: -8px 0 8px; }
+  .owner-note { font-size: 12px; color: #c05; margin-bottom: 8px; }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+  .hidden { display: none; }
+  #noResults { text-align: center; color: #888; padding: 32px; display: none; }
+</style>
+
+<div id="stateChecking" class="id-wrap">
+  <div class="spinner">Verifying your invite link…</div>
+</div>
+
+<div id="stateNoToken" class="id-wrap hidden">
+  <div class="id-card">
+    <h2>Invite required</h2>
+    <div class="err">No invite link detected. Please use the personalised link that was sent to you by email. If you've lost it, contact the organiser and they can resend it.</div>
+  </div>
+</div>
+
+<div id="stateInvalid" class="id-wrap hidden">
+  <div class="id-card">
+    <h2>Link not recognised</h2>
+    <div class="err">This invite link wasn't recognised - it may have expired or been copied incorrectly. Please contact the organiser to get a new link sent to you.</div>
+  </div>
+</div>
+
+<div id="stateProfile" class="id-wrap hidden">
+  <div class="id-card">
+    <h2>Welcome to the Glossary</h2>
+    <p class="sub">Just a couple of things before you start. You can change these anytime later from "My details" inside the app.</p>
+    <label>Your display name <span style="color:#c00">*</span></label>
+    <input type="text" id="p_name" placeholder="How you'd like to be credited in the glossary">
+    <label>Field <span class="opt">(optional)</span></label>
+    <input type="text" id="p_field" placeholder="e.g. academia, healthcare, industry">
+    <label>Organisation <span class="opt">(optional)</span></label>
+    <input type="text" id="p_company" placeholder="e.g. University of Example">
+    <div class="note">🔒 Field and organisation are only visible to the organiser - they help us understand where terminology differs across communities. Both are completely optional.</div>
+    <button class="cta" onclick="submitProfile()">Enter glossary</button>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="topbar">
+    <input type="search" id="searchBox" placeholder="Search terms…" oninput="applyFilters()">
+    <button class="primary" onclick="openEditor(null)">+ Add term</button>
+    <button onclick="openProfileEditor()">👤 My details</button>
+  </div>
+  <div class="whoami">Signed in as <strong id="whoamiName"></strong> - <a onclick="openProfileEditor()">not you, or want to update your details?</a></div>
+
+  <div class="letter-nav" id="letterNav"></div>
+
+  <details class="help">
+    <summary>About definitions, tags &amp; how terms relate</summary>
+    <p><strong>Plain language definition</strong> is what's shown first - written so someone outside the field can follow it.</p>
+    <p><strong>Technical definition</strong> is the complete, precise version, shown underneath.</p>
+    <p><strong>Analogy</strong> is optional - only add one if a genuinely useful comparison exists.</p>
+    <p><strong>Linking terms:</strong> wrap another term in double braces to link to it, e.g. <code>{{entity resolution}}</code>. Alternative names work too, and plurals can go outside: <code>{{record}}s</code>.</p>
+    <p><strong>Term names</strong> are saved in sentence case (e.g. <em>Data linkage</em>); proper nouns and acronyms keep their capitals.</p>
+    <p><strong>Alternative names</strong> are other names or synonyms this term is also known by. Anyone can add these, not just the original author.</p>
+    <p><strong>Hidden labels</strong> are abbreviations, misspellings or in-house codes that should still lead to this term in search and <code>{{links}}</code>, but aren't worth showing to readers.</p>
+    <p><strong>Narrower terms</strong> are child concepts under a broader, parent term. E.g. <em>Node</em> and <em>Edge</em> are narrower or child terms of <em>Graph</em>. This system is top down so set these on the <em>broader</em> term.</p>
+    <p><strong>Related terms</strong> are connected but not parent/child - linking A→B automatically links B→A. A child term is already implicitly related, so it can't also be listed as related.</p>
+    <p><strong>⚠ Conflicts</strong> are visible to everyone - use them to flag where people use this term differently, or where another term is preferred in some fields.</p>
+    <p><strong>🗨 Discussion</strong> is an open conversation on a term, visible to all contributors. Start a thread, reply to others, and edit or remove your own posts. You can use <code>{{term}}</code> links in posts too.</p>
+    <p><strong>Tags:</strong></p>
+    <dl id="tagList"></dl>
+    <p>Please leave a note to the moderator on a relevant term if you feel a new tag needs to be created.</p>
+  </details>
+
+  <div id="list"></div>
+  <div id="noResults">No terms match your search.</div>
+  <div class="meta" style="text-align:center;margin:18px 0 4px">Build: 2026-11-16</div>
+</div>
+
+<div id="overlay" class="overlay hidden">
+  <div class="modal">
+    <h3 id="modalTitle">New term</h3>
+    <label>Term name</label>
+    <input type="text" id="f_term" oninput="previewCase()">
+    <div class="case-preview" id="casePreview"></div>
+    <label>Alternative names <span class="opt">(optional - anyone can edit this)</span></label>
+    <div class="field-hint">Other names or synonyms this is known by, comma-separated e.g. "record linkage, entity resolution".</div>
+    <input type="text" id="f_altnames">
+    <label>Hidden labels <span class="opt">(optional - anyone can edit this)</span></label>
+    <div class="field-hint">Abbreviations, misspellings or in-house codes that should find this term in search and links, but are never displayed.</div>
+    <input type="text" id="f_hiddenlabels">
+    <label>Technical definition</label>
+    <div class="field-hint">The complete, precise definition. Link other terms with <code>{{term name}}</code>.</div>
+    <textarea id="f_techdef" rows="3"></textarea>
+    <label>Plain language definition</label>
+    <div class="field-hint">How you'd explain this to someone outside the field.</div>
+    <textarea id="f_plaindef" rows="3"></textarea>
+    <label>Analogy <span class="opt">(optional)</span></label>
+    <div class="field-hint">Only include this if a genuinely helpful comparison exists.</div>
+    <textarea id="f_analogy" rows="2"></textarea>
+    <div id="ownerNote" class="owner-note"></div>
+    <div class="chip-section">
+      <label>Tags</label>
+      <div class="chip-picker" id="f_tags"></div>
+    </div>
+    <div class="chip-section">
+      <label>Narrower / child terms</label>
+      <input type="search" class="chip-filter" id="f_narrower_filter" placeholder="Filter terms…" oninput="filterChips('f_narrower', this.value)">
+      <div class="chip-picker" id="f_narrower"></div>
+    </div>
+    <div class="chip-section">
+      <label>Related terms</label>
+      <div class="field-hint">Child and parent terms are greyed out - they're already related.</div>
+      <input type="search" class="chip-filter" id="f_related_filter" placeholder="Filter terms…" oninput="filterChips('f_related', this.value)">
+      <div class="chip-picker" id="f_related"></div>
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeEditor()">Cancel</button>
+      <button class="primary" id="saveBtn" onclick="saveCurrent()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div id="profileOverlay" class="overlay hidden">
+  <div class="modal" style="max-width:420px">
+    <h3>Your details</h3>
+    <label>Display name <span style="color:#c00">*</span></label>
+    <input type="text" id="pm_name">
+    <label>Field <span style="font-weight:normal;color:#888">(optional)</span></label>
+    <input type="text" id="pm_field">
+    <label>Organisation <span style="font-weight:normal;color:#888">(optional)</span></label>
+    <input type="text" id="pm_company">
+    <div class="note" style="background:#f8f9fb;border-radius:6px;padding:9px 11px;font-size:12px;color:#555;margin-bottom:10px;">
+      🔒 Field and organisation are only visible to the organiser. If you change your display name, your existing terms, notes and discussion posts will be updated to match so you keep edit rights on them.
+    </div>
+    <div class="modal-footer">
+      <button onclick="closeProfileEditor()">Cancel</button>
+      <button class="primary" id="profileSaveBtn" onclick="saveProfileEditor()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Injected by doGet — the sandboxed iframe can't read the query string itself.
+  // "<" is escaped so a crafted link can't close the script tag.
+  const SERVER_TOKEN = <?!= JSON.stringify(token).replace(/</g, '\\u003c') ?>;
+  const SERVER_TERM  = <?!= JSON.stringify(term).replace(/</g, '\\u003c') ?>;
+</script>
+
+<script>
+  let state = { terms: [], tags: [], keepCase: [] };
+  let editingId = null;
+  let editCtx = { parents: [], ancestors: new Set() };
+  let saving = false;
+  let activeLetter = null;
+  let myProfile = { name: '', field: '', company: '' };
+  let linkIndex = { labels: {}, ids: {} };
+  const openConflicts = new Set();
+
+  // ---- Identity / token boot ----
+  // Token is cached so revisiting the bare URL logs the same person in; name etc. always come from the server.
+  const store = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+  const urlToken = SERVER_TOKEN || new URLSearchParams(window.location.search).get('token');
+  let myToken = urlToken || store.get('glossaryToken');
+  let myName  = null;
+  if (urlToken) store.set('glossaryToken', urlToken);
+
+  function showState(id) {
+    ['stateChecking','stateNoToken','stateInvalid','stateProfile','app']
+      .forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+  }
+
+  if (!myToken) {
+    showState('stateNoToken');
+  } else {
+    showState('stateChecking');
+    google.script.run
+      .withSuccessHandler(identity => {
+        if (!identity.valid) { showState('stateInvalid'); return; }
+        if (!identity.profileComplete) {
+          if (identity.name)    document.getElementById('p_name').value = identity.name;
+          if (identity.field)   document.getElementById('p_field').value = identity.field;
+          if (identity.company) document.getElementById('p_company').value = identity.company;
+          showState('stateProfile');
+          return;
+        }
+        myName = identity.name;
+        myProfile = { name: identity.name, field: identity.field, company: identity.company };
+        document.getElementById('whoamiName').textContent = myName;
+        showState('app');
+        loadData();
+      })
+      .withFailureHandler(() => showState('stateInvalid'))
+      .getIdentity(myToken);
+  }
+
+  function submitProfile() {
+    const name = document.getElementById('p_name').value.trim();
+    if (!name) { alert('Please enter a display name.'); return; }
+    const field   = document.getElementById('p_field').value.trim();
+    const company = document.getElementById('p_company').value.trim();
+    google.script.run
+      .withSuccessHandler(result => {
+        if (!result.valid) { showState('stateInvalid'); return; }
+        myName = result.name;
+        myProfile = { name: result.name, field, company };
+        document.getElementById('whoamiName').textContent = myName;
+        showState('app');
+        loadData();
+      })
+      .withFailureHandler(err => alert(err.message || 'Something went wrong. Please try reloading.'))
+      .completeProfile(myToken, name, field, company);
+  }
+
+  // ---- Profile editor ----
+  function openProfileEditor() {
+    document.getElementById('pm_name').value = myProfile.name || '';
+    document.getElementById('pm_field').value = myProfile.field || '';
+    document.getElementById('pm_company').value = myProfile.company || '';
+    document.getElementById('profileSaveBtn').disabled = false;
+    document.getElementById('profileOverlay').classList.remove('hidden');
+  }
+
+  function closeProfileEditor() {
+    document.getElementById('profileOverlay').classList.add('hidden');
+  }
+
+  function saveProfileEditor() {
+    const name = document.getElementById('pm_name').value.trim();
+    if (!name) { alert('Please enter a display name.'); return; }
+    const field = document.getElementById('pm_field').value.trim();
+    const company = document.getElementById('pm_company').value.trim();
+    document.getElementById('profileSaveBtn').disabled = true;
+    google.script.run
+      .withSuccessHandler(result => {
+        document.getElementById('profileSaveBtn').disabled = false;
+        if (!result.valid) { alert('Could not save. Please reload and try again.'); return; }
+        const nameChanged = myProfile.name && myProfile.name.trim().toLowerCase() !== name.trim().toLowerCase();
+        myName = result.name;
+        myProfile = { name: result.name, field, company };
+        document.getElementById('whoamiName').textContent = myName;
+        closeProfileEditor();
+        if (nameChanged) loadData();
+      })
+      .withFailureHandler(err => {
+        document.getElementById('profileSaveBtn').disabled = false;
+        alert(err.message);
+      })
+      .completeProfile(myToken, name, field, company);
+  }
+
+  // ---- Data ----
+  function loadData() {
+    document.getElementById('list').innerHTML = '<p style="color:#888;padding:20px">Loading…</p>';
+    google.script.run
+      .withSuccessHandler(onData)
+      .withFailureHandler(err => {
+        document.getElementById('list').innerHTML =
+          `<p style="color:#b00;padding:20px">Couldn't load terms: ${esc(err.message)}. <a onclick="loadData()" style="cursor:pointer;text-decoration:underline">Retry</a></p>`;
+      })
+      .getData();
+  }
+
+  function onData(data) {
+    state = data;
+    document.getElementById('tagList').innerHTML = state.tags
+      .map(t => `<dt>${esc(t.label)}</dt><dd>${esc(t.desc)}</dd>`).join('');
+    buildLinkIndex();
+    buildLetterNav();
+    applyFilters();
+  }
+
+  // ---- Capitalisation (mirrors standardiseCase_ in Code.gs) ----
+  function standardiseCase(str) {
+    const keep = {};
+    (state.keepCase || []).forEach(w => keep[w.toLowerCase()] = w);
+    return String(str || '').trim().replace(/\s+/g, ' ').split(' ').map((word, i) =>
+      word.split(/([-–])/).map((part, j) => {
+        const core = part.replace(/[^A-Za-z0-9]/g, '');
+        if (!core) return part;
+        if (keep[core.toLowerCase()]) return part.replace(new RegExp(core, 'i'), keep[core.toLowerCase()]);
+        if (/\d/.test(core) || (core.length > 1 && core === core.toUpperCase()) || /[a-z][A-Z]/.test(core)) return part;
+        if (i === 0 && j === 0 && core.length === 1 && /[-–]/.test(word)) return part;
+        const lower = part.toLowerCase();
+        return (i === 0 && j === 0) ? lower.replace(/[a-z]/, c => c.toUpperCase()) : lower;
+      }).join('')
+    ).join(' ');
+  }
+
+  function previewCase() {
+    const input = document.getElementById('f_term');
+    const fixed = standardiseCase(input.value);
+    document.getElementById('casePreview').textContent =
+      (!input.disabled && input.value.trim() && fixed !== input.value.trim()) ? 'Will be saved as: ' + fixed : '';
+  }
+
+  // ---- {{term}} links (same resolution rules as the website + Code.gs) ----
+  function slugify(str) {
+    return (String(str).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')) || 'term';
+  }
+
+  function buildLinkIndex() {
+    linkIndex = { labels: {}, ids: {} };
+    state.terms.forEach(t => {
+      linkIndex.ids[t.id] = t;
+      [t.term].concat(t.alternativeNames || [], t.hiddenLabels || []).forEach(l => {
+        const k = String(l).trim().toLowerCase();
+        if (k && !linkIndex.labels[k]) linkIndex.labels[k] = t;
+      });
+    });
+  }
+
+  function resolveLink(inner) {
+    const k = inner.trim().toLowerCase();
+    const find = x => linkIndex.labels[x] || linkIndex.labels[x.replace(/_/g, ' ')] || linkIndex.ids[x] || linkIndex.ids[slugify(x)];
+    return find(k) || (/es$/.test(k) && find(k.slice(0, -2))) || (/s$/.test(k) && find(k.slice(0, -1))) || null;
+  }
+
+  function linkify(text) {
+    return esc(text)
+      .replace(/(^|[^{])\{([^{}]+)\}(?!\})/g, '$1{{$2}}')
+      .replace(/\{\{([^{}]+?)\}\}(\w*)/g, (m, inner, suffix) => {
+        const t = resolveLink(inner.replace(/&#39;/g, "'").replace(/&amp;/g, '&'));
+        const label = inner.replace(/_/g, ' ') + suffix;
+        return t ? `<span class="def-link" onclick="jumpTo('${t.id}')">${label}</span>`
+                 : `<span class="link-missing" title="No matching term in the glossary">${label}</span>`;
+      });
+  }
+
+  // ---- Letter nav ----
+  const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+  function buildLetterNav() {
+    const used = new Set(state.terms.map(t => t.term[0].toUpperCase()));
+    document.getElementById('letterNav').innerHTML =
+      ALPHA.map(l =>
+        `<button id="lb_${l}" class="${used.has(l) ? '' : 'inactive'}" onclick="setLetter('${l}')">${l}</button>`
+      ).join('') + `<button id="clearLetter" onclick="setLetter(null)" style="margin-left:6px">All</button>`;
+  }
+
+  function setLetter(l) {
+    activeLetter = l;
+    ALPHA.forEach(a => {
+      const btn = document.getElementById('lb_' + a);
+      if (btn) btn.classList.toggle('active', a === l);
+    });
+    document.getElementById('searchBox').value = '';
+    applyFilters();
+  }
+
+  // ---- Filter + render ----
+  function applyFilters() {
+    const q = document.getElementById('searchBox').value.trim().toLowerCase();
+    if (q) activeLetter = null;
+    let terms = state.terms.slice().sort((a, b) => a.term.localeCompare(b.term));
+    if (activeLetter) terms = terms.filter(t => t.term[0].toUpperCase() === activeLetter);
+    if (q) terms = terms.filter(t =>
+      t.term.toLowerCase().includes(q) ||
+      (t.alternativeNames || []).some(a => a.toLowerCase().includes(q)) ||
+      (t.hiddenLabels || []).some(a => a.toLowerCase().includes(q)) ||
+      (t.plainDefinition || '').toLowerCase().includes(q) ||
+      (t.technicalDefinition || '').toLowerCase().includes(q) ||
+      (t.analogy || '').toLowerCase().includes(q));
+    render(terms);
+  }
+
+  function render(terms) {
+    const list = document.getElementById('list');
+    const noResults = document.getElementById('noResults');
+    list.innerHTML = '';
+    if (!terms.length) { noResults.style.display = 'block'; return; }
+    noResults.style.display = 'none';
+    const byId = {};
+    state.terms.forEach(t => byId[t.id] = t);
+    let currentLetter = '';
+    terms.forEach(t => {
+      const first = t.term[0].toUpperCase();
+      if (first !== currentLetter) {
+        currentLetter = first;
+        const hdr = document.createElement('div');
+        hdr.className = 'section-letter';
+        hdr.id = 'section_' + first;
+        hdr.textContent = first;
+        list.appendChild(hdr);
+      }
+      list.appendChild(makeRow(t, byId));
+    });
+  }
+
+  function makeRow(t, byId) {
+    const div = document.createElement('div');
+    div.className = 'term-row';
+    div.id = 'row_' + t.id;
+    const tags = t.tags.map(id => {
+      const tag = state.tags.find(x => x.id === id);
+      return `<span class="tag">${esc(tag ? tag.label : id)}</span>`;
+    }).join(' ');
+    const altNamesHtml = (t.alternativeNames && t.alternativeNames.length)
+      ? `<span class="term-altnames">aka ${t.alternativeNames.map(esc).join(', ')}</span>` : '';
+    const linkList = ids => ids.map(id =>
+      byId[id] ? `<a onclick="jumpTo('${id}')">${esc(byId[id].term)}</a>` : esc(id)).join(', ');
+    const broader = state.terms.filter(x => x.narrower.includes(t.id)).map(x => x.id);
+    const linksHtml = [
+      broader.length    ? 'Broader: '  + linkList(broader)    : '',
+      t.narrower.length ? 'Narrower: ' + linkList(t.narrower) : '',
+      t.related.length  ? 'Related: '  + linkList(t.related)  : ''
+    ].filter(Boolean).join(' &nbsp;·&nbsp; ');
+
+    const plainDef = t.plainDefinition || '';
+    const techDef  = t.technicalDefinition || '';
+    const analogy  = t.analogy || '';
+    const mainDefHtml = plainDef
+      ? `<div class="term-def">${linkify(plainDef)}</div>`
+      : `<div class="term-def">${techDef ? linkify(techDef) : '(no definition yet)'}</div>`;
+    const techSubHtml = (plainDef && techDef)
+      ? `<div class="term-def-sub"><strong>Technical:</strong> ${linkify(techDef)}</div>` : '';
+    const analogySubHtml = analogy
+      ? `<div class="term-def-sub"><strong>Analogy:</strong> ${linkify(analogy)}</div>` : '';
+
+    const conflicts = t.conflicts || [];
+    const openCount = conflicts.filter(c => !c.resolved).length;
+    const conflictBtnLabel = '⚠ Conflicts' + (conflicts.length ? ` (${openCount} open)` : '');
+    const conflictItems = conflicts.map(c => {
+      const canResolve = isMine(c.author) || isMine(t.owner);
+      const action = canResolve
+        ? `<a onclick="setConflictStatus('${c.id}', ${!c.resolved})">${c.resolved ? 'Reopen' : 'Mark resolved'}</a>` : '';
+      return `<div class="conflict${c.resolved ? ' resolved' : ''}">
+          <div class="conflict-text">${linkify(c.text)}</div>
+          <div class="meta"><span>${esc(c.author)} · ${esc(c.at)}${c.resolved ? ' · resolved' : ''}</span>${action}</div>
+        </div>`;
+    }).join('');
+
+    const mine = isMine(t.owner);
+    div.innerHTML = `
+      <div class="term-header">
+        <span class="term-name">${esc(t.term)}</span>${altNamesHtml}${tags}
+      </div>
+      ${mainDefHtml}
+      ${techSubHtml}
+      ${analogySubHtml}
+      ${linksHtml ? `<div class="term-links">${linksHtml}</div>` : ''}
+      <div class="term-actions">
+        <button onclick="openEditor('${t.id}')">${mine ? 'Edit' : 'Add tags / related'}</button>
+        <button class="${openCount ? 'has-open' : ''}" onclick="toggleConflicts('${t.id}')">${conflictBtnLabel}</button>
+        <button onclick="toggleComment('${t.id}')">✉ Note to Moderator</button>
+        <span class="meta">${esc(t.owner)}${t.editedAt ? ' · ' + esc(t.editedAt) : ''}</span>
+      </div>
+      <div class="conflicts${openConflicts.has(t.id) ? ' open' : ''}" id="cf_${t.id}">
+        ${conflictItems}
+        <div class="hint">Visible to everyone. Describe where this term is used differently, or where another term is preferred (and in which field).</div>
+        <textarea rows="2" id="cft_${t.id}" placeholder="e.g. In health research 'data linkage' usually means… whereas in industry…"></textarea>
+        <button id="cfs_${t.id}" onclick="sendConflict('${t.id}')">Add conflict</button>
+      </div>
+      <div class="comment-box" id="cb_${t.id}">
+        <textarea rows="2" placeholder="Private note for the organiser - not visible to other participants. Please use this space for constructive feedback, to suggest changes, or request a new tag." id="ct_${t.id}"></textarea>
+        <button id="cs_${t.id}" onclick="sendComment('${t.id}')">Send note</button>
+      </div>`;
+    return div;
+  }
+
+  function jumpTo(id) {
+    document.getElementById('searchBox').value = '';
+    activeLetter = null;
+    applyFilters();
+    setTimeout(() => {
+      const el = document.getElementById('row_' + id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.style.outline = '2px solid #2563eb';
+      setTimeout(() => el.style.outline = '', 1500);
+    }, 80);
+  }
+
+  function toggleComment(id) {
+    const box = document.getElementById('cb_' + id);
+    box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    if (box.style.display === 'block') document.getElementById('ct_' + id).focus();
+  }
+
+  function sendComment(termId) {
+    const ta = document.getElementById('ct_' + termId);
+    const text = ta.value.trim();
+    if (!text) return;
+    const btn = document.getElementById('cs_' + termId);
+    btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(() => {
+        btn.disabled = false;
+        ta.value = '';
+        document.getElementById('cb_' + termId).style.display = 'none';
+        alert('Sent privately to the organiser. Thanks!');
+      })
+      .withFailureHandler(err => { btn.disabled = false; alert(err.message); })
+      .addComment(termId, myToken, text);
+  }
+
+  // ---- Conflicts ----
+  function toggleConflicts(id) {
+    const box = document.getElementById('cf_' + id);
+    const open = !box.classList.contains('open');
+    box.classList.toggle('open', open);
+    if (open) openConflicts.add(id); else openConflicts.delete(id);
+  }
+
+  function sendConflict(termId) {
+    const ta = document.getElementById('cft_' + termId);
+    const text = ta.value.trim();
+    if (!text) return;
+    const btn = document.getElementById('cfs_' + termId);
+    btn.disabled = true;
+    openConflicts.add(termId);
+    google.script.run
+      .withSuccessHandler(onData)
+      .withFailureHandler(err => { btn.disabled = false; alert(err.message); })
+      .addConflict(termId, myToken, text);
+  }
+
+  function setConflictStatus(conflictId, resolved) {
+    google.script.run
+      .withSuccessHandler(onData)
+      .withFailureHandler(err => alert(err.message))
+      .setConflictStatus(conflictId, resolved, myToken);
+  }
+
+  // ---- Editor modal ----
+  function isMine(owner) {
+    return myName && owner && owner.trim().toLowerCase() === myName.trim().toLowerCase();
+  }
+
+  function buildChipPicker(containerId, options, selected, onChange) {
+    const container = document.getElementById(containerId);
+    container.innerHTML = '';
+    options.forEach(opt => {
+      const chip = document.createElement('span');
+      chip.className = 'chip' + (selected.includes(opt.value) ? ' selected' : '');
+      chip.textContent = opt.label;
+      chip.dataset.value = opt.value;
+      chip.onclick = () => { chip.classList.toggle('selected'); if (onChange) onChange(); };
+      container.appendChild(chip);
+    });
+  }
+
+  function getChipValues(containerId) {
+    return Array.from(document.querySelectorAll('#' + containerId + ' .chip.selected'))
+      .map(c => c.dataset.value);
+  }
+
+  function filterChips(containerId, query) {
+    const q = query.trim().toLowerCase();
+    document.querySelectorAll('#' + containerId + ' .chip').forEach(chip => {
+      chip.classList.toggle('chip-hidden', q !== '' && !chip.textContent.toLowerCase().includes(q));
+    });
+  }
+
+  function relationContext(id) {
+    const parentsOf = x => state.terms.filter(t => t.narrower.includes(x)).map(t => t.id);
+    const parents = id ? parentsOf(id) : [];
+    const ancestors = new Set();
+    const queue = parents.slice();
+    while (queue.length) {
+      const p = queue.shift();
+      if (ancestors.has(p)) continue;
+      ancestors.add(p);
+      parentsOf(p).forEach(x => queue.push(x));
+    }
+    return { parents, ancestors };
+  }
+
+  // Children/parents can't be Related; ancestors can't be children (no loops).
+  function syncRelationChips() {
+    const children = new Set(getChipValues('f_narrower'));
+    document.querySelectorAll('#f_related .chip').forEach(chip => {
+      const v = chip.dataset.value;
+      const isChild = children.has(v), isParent = editCtx.parents.includes(v);
+      chip.classList.toggle('disabled', isChild || isParent);
+      if (isChild || isParent) chip.classList.remove('selected');
+      chip.title = isChild ? 'Already a child term' : isParent ? 'Already a parent term' : '';
+    });
+    document.querySelectorAll('#f_narrower .chip').forEach(chip => {
+      const block = editCtx.ancestors.has(chip.dataset.value);
+      chip.classList.toggle('disabled', block);
+      if (block) chip.classList.remove('selected');
+      chip.title = block ? 'Already above this term in the hierarchy' : '';
+    });
+  }
+
+  function openEditor(id) {
+    const existing = id ? state.terms.find(x => x.id === id) : null;
+    const mine = !id || isMine(existing.owner);
+    editingId = id;
+    editCtx = relationContext(id);
+    const t = existing || { term: '', alternativeNames: [], hiddenLabels: [], technicalDefinition: '', plainDefinition: '', analogy: '', tags: [], narrower: [], related: [] };
+    document.getElementById('modalTitle').textContent = id ? (mine ? 'Edit: ' + t.term : 'Add to: ' + t.term) : 'New term';
+
+    const termInput     = document.getElementById('f_term');
+    const altNamesInput = document.getElementById('f_altnames');
+    const techDefInput  = document.getElementById('f_techdef');
+    const plainDefInput = document.getElementById('f_plaindef');
+    const analogyInput  = document.getElementById('f_analogy');
+
+    termInput.value     = t.term;
+    altNamesInput.value = (t.alternativeNames || []).join(', ');
+    document.getElementById('f_hiddenlabels').value = (t.hiddenLabels || []).join(', ');
+    techDefInput.value  = t.technicalDefinition;
+    plainDefInput.value = t.plainDefinition;
+    analogyInput.value  = t.analogy;
+
+    termInput.disabled     = !mine;
+    techDefInput.disabled  = !mine;
+    plainDefInput.disabled = !mine;
+    analogyInput.disabled  = !mine;
+    altNamesInput.disabled = false;
+    previewCase();
+
+    document.getElementById('ownerNote').textContent = mine ? '' :
+      'Only ' + (existing.owner || 'the original author') + ' can change the name or definitions - but you can add tags, alternative names, hidden labels, child terms, related terms, or raise a conflict.';
+    buildChipPicker('f_tags',
+      state.tags.map(tag => ({ value: tag.id, label: tag.label })), t.tags);
+    const otherTerms = state.terms
+      .filter(x => x.id !== id)
+      .map(x => ({ value: x.id, label: x.term }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    buildChipPicker('f_narrower', otherTerms, t.narrower, syncRelationChips);
+    buildChipPicker('f_related',  otherTerms, t.related);
+    syncRelationChips();
+    document.getElementById('f_narrower_filter').value = '';
+    document.getElementById('f_related_filter').value  = '';
+    document.getElementById('saveBtn').disabled = false;
+    document.getElementById('overlay').classList.remove('hidden');
+  }
+
+  function closeEditor() {
+    document.getElementById('overlay').classList.add('hidden');
+    saving = false;
+    document.getElementById('saveBtn').disabled = false;
+  }
+
+  function saveCurrent() {
+    if (saving) return;
+    const term = document.getElementById('f_term').value.trim();
+    if (!term) { alert('Term name is required.'); return; }
+    const technicalDefinition = document.getElementById('f_techdef').value.trim();
+    const plainDefinition = document.getElementById('f_plaindef').value.trim();
+    if (!technicalDefinition) { alert('Technical definition is required.'); return; }
+    if (!plainDefinition) { alert('Plain language definition is required.'); return; }
+    saving = true;
+    document.getElementById('saveBtn').disabled = true;
+    const payload = {
+      id: editingId, term,
+      alternativeNames: document.getElementById('f_altnames').value.trim(),
+      hiddenLabels: document.getElementById('f_hiddenlabels').value.trim(),
+      technicalDefinition,
+      plainDefinition,
+      analogy: document.getElementById('f_analogy').value.trim(),
+      tags:     getChipValues('f_tags'),
+      narrower: getChipValues('f_narrower'),
+      related:  getChipValues('f_related')
+    };
+    google.script.run
+      .withSuccessHandler(data => { closeEditor(); onData(data); })
+      .withFailureHandler(err  => { saving = false; document.getElementById('saveBtn').disabled = false; alert(err.message); })
+      .saveTerm(payload, myToken);
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c =>
+      ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+</script>
+
+<?!= include('threads') ?>
