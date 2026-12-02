@@ -143,11 +143,18 @@ Initial ideas among groups included ideas such as records, benchmark sets, and p
 
 ### Problems Before, During and After Linkage
 
-Specific issues identified included how codes and metrics may degrade over time, cleaning can vary between sources, and methodology changes have the capacity to cause confusion as outputs change. For instance, a change in methodology may cause what might be technically better results, but in the context of something like governmental data might have a negative impact on optics, and consequently, policy implementation and trust in the process; as a result there may be pressures to prioritise consistency over accuracy. Finally, groups discussed the impact of governance and the limit to reporting detail before rule uptake becomes negatively impacted. Pushing for heavier reporting under tight budgets and limited resources can foster a sense of 'no time to do it all', and can lead to teams choosing their own priorities, adding potiential for inconsistencies and miscommunication.
+Specific issues identified included how codes and metrics may degrade over time, cleaning can vary between sources, and methodology changes have the capacity to cause confusion as outputs change. For instance, a change in methodology may cause what might be technically better results, but in the context of something like governmental data might have a negative impact on optics, and consequently, policy implementation and trust in the process; as a result there may be pressures to prioritise consistency over accuracy. Another group highlighted that communicating with data controllers about openness and interpretability of linked data needs care, as trust is easily damaged and hard to recover.
+
+Finally, groups discussed the impact of governance and the limit to reporting detail before rule uptake becomes negatively impacted. Pushing for heavier reporting under tight budgets and limited resources can foster a sense of 'no time to do it all', and can lead to teams choosing their own priorities, adding potential for inconsistencies and miscommunication.
 
 <!-- data quality / linkage methodology / communication / responsibility -->
 
 ### Takeaways
+
+- Pockets of expertise and hubs exist, but need wider exposure and a network to encourage common standards.
+- Capability needs higher-level signposting, support and funding, both for producing quality reporting and for understanding its nuance.
+- Linkage is rarely discussed in study results, so the positives and its effect on outcomes need communicating.
+- Themed datasets, flagships and cohort studies tend to communicate this better, which is a model to build on.
 
 > This post is part of the outputs for the <a href="#"
    data-open-event="ukdlc-workshop-2-linked-data-users">
