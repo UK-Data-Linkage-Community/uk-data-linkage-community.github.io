@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "UK DLC Workshop 2 Final Session - Priorities and Next Steps"
+title:  "Linkage Quality Workshop 2 Final Session - Priorities and Next Steps"
 date:   2026-11-06 16:00:00 +0000
 event_id: "ukdlc-workshop-2-linked-data-users"
 published: false

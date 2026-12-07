@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "UK DLC Workshop 2 Session 1 - Gaps Between Data Owners and Linkers"
+title:  "Linkage Quality Workshop 2 Session 1 - Gaps Between Data Owners and Linkers"
 date:   2026-11-06 10:05:00 +0000
 event_id: "ukdlc-workshop-2-linked-data-users"
 #published: false # TODO: delete this line when the post is ready to publish

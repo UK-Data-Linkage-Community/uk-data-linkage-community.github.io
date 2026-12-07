@@ -1,11 +1,11 @@
 ---
 layout: post
-title:  "UK DLC Workshop 2 Session 3 - Designing an Empowered Linkage System"
+title:  "Linkage Quality Workshop 2 Session 3 - Designing an Empowered Linkage System"
 date:   2026-11-06 13:30:00 +0000
 event_id: "ukdlc-workshop-2-linked-data-users"
 ---
 
-The third session asked what an empowered linkage system would look like.
+The third session had a stronger focus on actionables than the previous two; having discussed the issues and challenges of linkage quality reporting, we wanted to identify what an empowered linkage system would actually look like. 
 
 <!--more-->
 
@@ -15,6 +15,7 @@ The third session asked what an empowered linkage system would look like.
 
 ### Framing the Exercise
 
+To kick off the session, Catherine Stewart gave a brief overview of a public engagement workshop series run by the SPRINT project, which explored how members of the public understand and engage with concepts relating to data linkage and linkage bias, and importantly how members respiond to these topics and whether they consider them relevant to decisions. 
 
 - Three public workshops (April and June 2026, 14 participants sampled for diversity): what is data, what is linkage, and what happens when things go wrong. <!-- slides 98-99 -->
 - Pizza analogies and scenarios were used to explain linkage and linkage bias. <!-- slide 102 -->
@@ -36,7 +37,13 @@ The third session asked what an empowered linkage system would look like.
 
 ### Information That Should Travel With a Dataset
 
-The group gave a wide range of example information that would be useful to work with as the dataset travels:
+The group gave a wide range of example information that would be useful to work with as the dataset travels. This is grouped here by when in the linkage process the information is produced:
+
+{% include travel-mindmap.html %}
+
+<details markdown="1">
+<summary>Text version</summary>
+
 - Which variables were used to link, with a match rank for each link.
 - Record counts, column-level missingness, and a table of which identifier combinations are filled.
 - A cohort diagram showing when records linked, or why they could not.
@@ -46,18 +53,15 @@ The group gave a wide range of example information that would be useful to work 
 - Routine information that lets the linkage approach be replicated: the data source, cleaning and preparation, model definitions, post-linkage transforms and versioning; as organisation-agnostic as possible.
 - Expected quality and coverage reported before linkage begins, through pre-linkage ("pre-flight") checks.
 
+</details>
 
 
 
 ### A Shared Language and Benchmark
 
-- A benchmark or scale showing when there are, or are not, issues and risks. <!-- yours; Green -->
-- A benchmark built on clear governance, transparency, repeatable methods and reporting. <!-- Green -->
-- A common way of talking about linkage, perhaps a minimum information framework. <!-- Green -->
-- A familiar standard visualisation, so teams stop reinventing one. <!-- yours -->
-- Reports that explain why two sources differ, and translate better into research questions. <!-- yours -->
-- Quality information that can feed into papers and studies on missingness and bias. <!-- Mike -->
-- A minimum framework or standard promoted by a higher authority, supported by training in how to use the quality information. <!-- Mike -->
+One of the most important factors identified in a proposed design for an empowered linkage system was the need for consistency in language, testing, and reporting. Benchmarks were seen as a key way in which this can be achieved; a benchmark or scale facilitates identification of when and what issues and risks exist, but must be built on clear governance, transparency, repeatable methods and reporting to be effective. Other gaps in consistency were identified in the communication of quality information, one group suggesting a minimum information framework to support a common way of talking about linkage, and another suggesting the promotion of a familiar standard visualisation to avoid teams reinventing one for each new project. 
+
+Inconsistencies in data are an inevitability, but good communication - such as explaining why two sources differ - can help researchers translate quality information into research questions. Beyond that, a group suggested the value of quality information in research; it should feed into papers and studies on missingness and bias to perpetuate good practices in handling tricky cases.
 
 ### Feedback and Iteration
 

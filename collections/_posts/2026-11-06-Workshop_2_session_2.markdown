@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "UK DLC Workshop 2 Session 2 - Improving Linkage Quality Information"
+title:  "Linkage Quality Workshop 2 Session 2 - Improving Linkage Quality Information"
 date:   2026-11-06 11:25:00 +0000
 event_id: "ukdlc-workshop-2-linked-data-users"
 ---
